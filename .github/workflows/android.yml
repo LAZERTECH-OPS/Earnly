@@ -1,7 +1,11 @@
+
 name: Build Earnly APK
 
 on:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -20,7 +24,12 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools, platforms;android-35, build-tools;35.0.0'
 
       - name: Install dependencies
         run: npm install
@@ -34,9 +43,6 @@ jobs:
       - name: Sync Android
         run: npx cap sync android
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Configure AdMob
         run: |
           python3 - <<'PY'
@@ -44,26 +50,37 @@ jobs:
           import xml.etree.ElementTree as ET
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
+          strings = Path("android/app/src/main/res/values/strings.xml")
+
+          app_id = "ca-app-pub-6206813798090647~1317482219"
+
           tree = ET.parse(manifest)
           root = tree.getroot()
           ns = "{http://schemas.android.com/apk/res/android}"
+
           app = root.find("application")
+          if app is None:
+              raise RuntimeError("Android application element not found")
 
-          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          meta = app.find("meta-data[@"+ns+"name='com.google.android.gms.ads.APPLICATION_ID']")
+          if meta is None:
+              meta = ET.SubElement(app, "meta-data")
+              meta.set(ns+"name", "com.google.android.gms.ads.APPLICATION_ID")
 
-          meta = ET.Element("meta-data")
-          meta.set(ns + "name", "com.google.android.gms.ads.APPLICATION_ID")
-          meta.set(ns + "value", "@string/admob_app_id")
-          app.append(meta)
+          meta.set(ns+"value", "@string/admob_app_id")
+          ET.indent(tree, space="    ")
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
 
-          values = Path("android/app/src/main/res/values/strings.xml")
-          values.parent.mkdir(parents=True, exist_ok=True)
-          strings = ET.parse(values)
-          resources = strings.getroot()
-          item = ET.SubElement(resources, "string", {"name": "admob_app_id"})
-          item.text = "ca-app-pub-6206813798090647~1317482219"
-          strings.write(values, encoding="utf-8", xml_declaration=True)
+          stree = ET.parse(strings)
+          sroot = stree.getroot()
+          resource = sroot.find("string[@name='admob_app_id']")
+
+          if resource is None:
+              resource = ET.SubElement(sroot, "string", {"name": "admob_app_id"})
+
+          resource.text = app_id
+          ET.indent(stree, space="    ")
+          stree.write(strings, encoding="utf-8", xml_declaration=True)
           PY
 
       - name: Build APK
@@ -77,3 +94,4 @@ jobs:
         with:
           name: Earnly-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
