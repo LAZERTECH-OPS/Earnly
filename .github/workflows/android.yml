@@ -1,0 +1,79 @@
+name: Build Earnly APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Add Android
+        run: npx cap add android
+
+      - name: Sync Android
+        run: npx cap sync android
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Configure AdMob
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+          app = root.find("application")
+
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+
+          meta = ET.Element("meta-data")
+          meta.set(ns + "name", "com.google.android.gms.ads.APPLICATION_ID")
+          meta.set(ns + "value", "@string/admob_app_id")
+          app.append(meta)
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+
+          values = Path("android/app/src/main/res/values/strings.xml")
+          values.parent.mkdir(parents=True, exist_ok=True)
+          strings = ET.parse(values)
+          resources = strings.getroot()
+          item = ET.SubElement(resources, "string", {"name": "admob_app_id"})
+          item.text = "ca-app-pub-6206813798090647~1317482219"
+          strings.write(values, encoding="utf-8", xml_declaration=True)
+          PY
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Earnly-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
