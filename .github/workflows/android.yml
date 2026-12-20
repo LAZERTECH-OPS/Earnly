@@ -59,13 +59,13 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
 
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+
+          ns = "{http://schemas.android.com/apk/res/android}"
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           tree = ET.parse(manifest)
           root = tree.getroot()
-          ns = "{http://schemas.android.com/apk/res/android}"
-
           app = root.find("application")
-          app.set(ns + "usesCleartextTraffic", "true")
 
           for item in app.findall("meta-data"):
               if item.get(ns + "name") == "com.google.android.gms.ads.APPLICATION_ID":
