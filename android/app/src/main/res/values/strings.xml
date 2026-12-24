@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Earnly</string>
+    <string name="title_activity_main">Earnly</string>
+    <string name="package_name">com.earnly.app</string>
+    <string name="custom_url_scheme">com.earnly.app</string>
+</resources>
