@@ -101,6 +101,25 @@ const db = firebase.firestore();
 </section>
 <section id="game" class="page"><button class="secondary" onclick="showPage('play')">Exit game</button><div class="card"><div class="eyebrow" id="gameCategory">CHALLENGE</div><h2 id="gameTitle">Game</h2><div id="gameArea"></div><div id="gameFeedback"></div></div></section>
 </main>
+<section id="authScreen" class="page">
+  <div class="hero">
+    <div class="logo">earnly.</div>
+    <h1>Welcome to Earnly</h1>
+    <p>Sign in to save your points and progress.</p>
+  </div>
+
+  <div class="card">
+    <h2 id="authTitle">Create your account</h2>
+    <input id="authEmail" type="email" placeholder="Email address">
+    <input id="authPassword" type="password" placeholder="Password (6+ characters)">
+    <p id="authError" class="feedback"></p>
+    <button class="full" id="authSubmit" onclick="handleAuth()">Create account</button>
+    <button class="full secondary" onclick="toggleAuth()" id="authToggle">Already have an account? Log in</button>
+  </div>
+</section>
+<nav><button class="active" data-page="home" onclick="showPage('home')">⌂ Home</button><button data-page="play" onclick="showPage('play')">▶ Play</button><button data-page="profile" onclick="showPage('profile')">◎ Profile</button></nav>
+<div class="toast" id="toast"></div>
+<script>
 <nav><button class="active" data-page="home" onclick="showPage('home')">⌂ Home</button><button data-page="play" onclick="showPage('play')">▶ Play</button><button data-page="profile" onclick="showPage('profile')">◎ Profile</button></nav>
 <div class="toast" id="toast"></div>
 <script>
