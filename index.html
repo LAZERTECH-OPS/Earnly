@@ -39,6 +39,28 @@ nav button{background:#19283b;color:var(--muted);border:1px solid var(--line);bo
 .toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#203447;padding:12px 18px;border-radius:12px;display:none;z-index:20;font-size:13px;max-width:90%;text-align:center}
 .rank-name{font-size:27px;color:var(--green);font-weight:bold;margin:10px 0}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCDElfUETY-OYC_d5F7XuLkuwSI3ptfyFk",
+  authDomain: "earnly-15d20.firebaseapp.com",
+  projectId: "earnly-15d20",
+  storageBucket: "earnly-15d20.firebasestorage.app",
+  messagingSenderId: "738131210006",
+  appId: "1:738131210006:web:11590055c8bf9d28526a37",
+  measurementId: "G-W83FX4LSH3"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+</script>
 </head>
 <body>
 <header><div class="logo">earnly.</div><div class="balance"><span id="points">0</span> pts</div></header>
