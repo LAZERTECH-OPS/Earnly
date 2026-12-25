@@ -124,6 +124,60 @@ const db = firebase.firestore();
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
+
+let loginMode = false;
+
+function toggleAuth(){
+  loginMode = !loginMode;
+  $('authTitle').textContent = loginMode ? 'Welcome back' : 'Create your account';
+  $('authSubmit').textContent = loginMode ? 'Log in' : 'Create account';
+  $('authToggle').textContent = loginMode
+    ? "Need an account? Register"
+    : "Already have an account? Log in";
+  $('authError').textContent = '';
+}
+
+async function handleAuth(){
+  const email = $('authEmail').value.trim();
+  const password = $('authPassword').value;
+
+  $('authError').textContent = '';
+
+  if(!email || !password){
+    $('authError').textContent = 'Enter your email and password.';
+    return;
+  }
+
+  if(password.length < 6){
+    $('authError').textContent = 'Password must be at least 6 characters.';
+    return;
+  }
+
+  $('authSubmit').disabled = true;
+
+  try{
+    if(loginMode){
+      await auth.signInWithEmailAndPassword(email,password);
+    }else{
+      await auth.createUserWithEmailAndPassword(email,password);
+    }
+  }catch(error){
+    $('authError').textContent = error.message;
+  }finally{
+    $('authSubmit').disabled = false;
+  }
+}
+
+auth.onAuthStateChanged(user=>{
+  $('authScreen').style.display = user ? 'none' : 'block';
+  document.querySelector('nav').style.display = user ? 'flex' : 'none';
+
+  if(user){
+    showPage('home');
+  }else{
+    showPage('authScreen');
+  }
+});
 const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let data={};try{data=JSON.parse(localStorage.getItem('earnlyData'))||{}}catch(e){}
 data.points=Number(data.points)||0;data.games=Number(data.games)||0;data.wins=Number(data.wins)||0;data.username=data.username||'Player';
