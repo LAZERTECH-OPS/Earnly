@@ -39,28 +39,6 @@ nav button{background:#19283b;color:var(--muted);border:1px solid var(--line);bo
 .toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#203447;padding:12px 18px;border-radius:12px;display:none;z-index:20;font-size:13px;max-width:90%;text-align:center}
 .rank-name{font-size:27px;color:var(--green);font-weight:bold;margin:10px 0}
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCDElfUETY-OYC_d5F7XuLkuwSI3ptfyFk",
-  authDomain: "earnly-15d20.firebaseapp.com",
-  projectId: "earnly-15d20",
-  storageBucket: "earnly-15d20.firebasestorage.app",
-  messagingSenderId: "738131210006",
-  appId: "1:738131210006:web:11590055c8bf9d28526a37",
-  measurementId: "G-W83FX4LSH3"
-};
-
-if (!firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
-
-const auth = firebase.auth();
-const db = firebase.firestore();
-</script>
 </head>
 <body>
 <header><div class="logo">earnly.</div><div class="balance"><span id="points">0</span> pts</div></header>
@@ -81,8 +59,7 @@ const db = firebase.firestore();
 <div class="mission"><div class="mission-top"><div class="mission-icon">🎮</div><div class="mission-info"><strong>Play 2 different games</strong><small>Try two different game types.</small></div><div class="count" id="differentCount">0/2</div></div><div class="progress"><div id="differentBar"></div></div></div>
 <div class="mission"><div class="mission-top"><div class="mission-icon">🔢</div><div class="mission-info"><strong>Complete a memory test</strong><small>Remember the number and enter it correctly.</small></div><div class="count" id="memoryCount">0/1</div></div><div class="progress"><div id="memoryBar"></div></div></div>
 <div class="card bonus"><div class="eyebrow">ALL MISSIONS REWARD</div><div class="stat-row" style="margin:10px 0"><h2>Daily completion bonus</h2><strong>+70</strong></div><button id="claimBonus" class="full" onclick="claimMissionBonus()" disabled>Complete all missions first</button></div>
-</section>
-<section id="play" class="page"><h1>Choose a game</h1><div class="game-grid">
+</section><section id="play" class="page"><h1>Choose a game</h1><div class="game-grid">
 <div class="game" onclick="startQuiz('General Quiz')">🌍<strong>General Quiz</strong><small>Test your knowledge</small></div>
 <div class="game" onclick="startQuiz('Science Quiz')">🔬<strong>Science Quiz</strong><small>Explore science</small></div>
 <div class="game" onclick="startQuiz('Gaming Quiz')">🎮<strong>Gaming Quiz</strong><small>Gaming knowledge</small></div>
@@ -101,83 +78,10 @@ const db = firebase.firestore();
 </section>
 <section id="game" class="page"><button class="secondary" onclick="showPage('play')">Exit game</button><div class="card"><div class="eyebrow" id="gameCategory">CHALLENGE</div><h2 id="gameTitle">Game</h2><div id="gameArea"></div><div id="gameFeedback"></div></div></section>
 </main>
-<section id="authScreen" class="page">
-  <div class="hero">
-    <div class="logo">earnly.</div>
-    <h1>Welcome to Earnly</h1>
-    <p>Sign in to save your points and progress.</p>
-  </div>
-
-  <div class="card">
-    <h2 id="authTitle">Create your account</h2>
-    <input id="authEmail" type="email" placeholder="Email address">
-    <input id="authPassword" type="password" placeholder="Password (6+ characters)">
-    <p id="authError" class="feedback"></p>
-    <button class="full" id="authSubmit" onclick="handleAuth()">Create account</button>
-    <button class="full secondary" onclick="toggleAuth()" id="authToggle">Already have an account? Log in</button>
-  </div>
-</section>
 <nav><button class="active" data-page="home" onclick="showPage('home')">⌂ Home</button><button data-page="play" onclick="showPage('play')">▶ Play</button><button data-page="profile" onclick="showPage('profile')">◎ Profile</button></nav>
 <div class="toast" id="toast"></div>
 <script>
-<nav><button class="active" data-page="home" onclick="showPage('home')">⌂ Home</button><button data-page="play" onclick="showPage('play')">▶ Play</button><button data-page="profile" onclick="showPage('profile')">◎ Profile</button></nav>
-<div class="toast" id="toast"></div>
-<script>
-const $=id=>document.getElementById(id);
-
-let loginMode = false;
-
-function toggleAuth(){
-  loginMode = !loginMode;
-  $('authTitle').textContent = loginMode ? 'Welcome back' : 'Create your account';
-  $('authSubmit').textContent = loginMode ? 'Log in' : 'Create account';
-  $('authToggle').textContent = loginMode
-    ? "Need an account? Register"
-    : "Already have an account? Log in";
-  $('authError').textContent = '';
-}
-
-async function handleAuth(){
-  const email = $('authEmail').value.trim();
-  const password = $('authPassword').value;
-
-  $('authError').textContent = '';
-
-  if(!email || !password){
-    $('authError').textContent = 'Enter your email and password.';
-    return;
-  }
-
-  if(password.length < 6){
-    $('authError').textContent = 'Password must be at least 6 characters.';
-    return;
-  }
-
-  $('authSubmit').disabled = true;
-
-  try{
-    if(loginMode){
-      await auth.signInWithEmailAndPassword(email,password);
-    }else{
-      await auth.createUserWithEmailAndPassword(email,password);
-    }
-  }catch(error){
-    $('authError').textContent = error.message;
-  }finally{
-    $('authSubmit').disabled = false;
-  }
-}
-
-auth.onAuthStateChanged(user=>{
-  $('authScreen').style.display = user ? 'none' : 'block';
-  document.querySelector('nav').style.display = user ? 'flex' : 'none';
-
-  if(user){
-    showPage('home');
-  }else{
-    showPage('authScreen');
-  }
-});
+  const $=id=>document.getElementById(id);
 const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let data={};try{data=JSON.parse(localStorage.getItem('earnlyData'))||{}}catch(e){}
 data.points=Number(data.points)||0;data.games=Number(data.games)||0;data.wins=Number(data.wins)||0;data.username=data.username||'Player';
@@ -194,14 +98,8 @@ function missionTotal(){return(data.daily.ads>=4?1:0)+(data.daily.quizzes>=3?1:0
 function updateRank(){let level=0;for(let i=0;i<ranks.length;i++)if(data.points>=ranks[i][1])level=i;$('playerRank').textContent=ranks[level][0];$('rankPoints').textContent=data.points.toLocaleString()+' points';if(level===ranks.length-1){$('rankProgress').textContent='Maximum rank reached!';$('rankBar').style.width='100%'}else{let low=ranks[level][1],high=ranks[level+1][1];$('rankProgress').textContent=(high-data.points).toLocaleString()+' points to '+ranks[level+1][0];$('rankBar').style.width=((data.points-low)/(high-low)*100)+'%'}}
 function updateUI(){$('points').textContent=data.points;$('homePoints').textContent=data.points;$('profilePoints').textContent=data.points;$('homeGames').textContent=data.games;$('profileGames').textContent=data.games;$('homeWins').textContent=data.wins;$('profileWins').textContent=data.wins;$('profileName').textContent=data.username;let n=missionTotal();$('missionCount').textContent=n+'/4';$('missionCount2').textContent=n+'/4';$('homeMissionBar').style.width=n/4*100+'%';$('missionBar').style.width=n/4*100+'%';$('adsCount').textContent=Math.min(data.daily.ads,4)+'/4';$('quizCount').textContent=Math.min(data.daily.quizzes,3)+'/3';$('differentCount').textContent=Math.min(data.daily.different.length,2)+'/2';$('memoryCount').textContent=data.daily.memory?'1/1':'0/1';$('adsBar').style.width=Math.min(data.daily.ads,4)/4*100+'%';$('quizBar').style.width=Math.min(data.daily.quizzes,3)/3*100+'%';$('differentBar').style.width=Math.min(data.daily.different.length,2)/2*100+'%';$('memoryBar').style.width=data.daily.memory?'100%':'0%';let complete=n===4;$('missionStatus').textContent=complete?'All missions completed! Claim your 70-point bonus.':'Complete all 4 missions to unlock your bonus.';$('claimBonus').disabled=!complete||data.daily.bonusClaimed;$('claimBonus').textContent=data.daily.bonusClaimed?'70 points claimed!':complete?'Claim 70 points':'Complete all missions first';updateRank()}
 function claimMissionBonus(){if(missionTotal()!==4||data.daily.bonusClaimed)return;data.daily.bonusClaimed=true;addPoints(70);toast('You received 70 bonus points!')}
-function watchAd(){
-  if(window.EarnlyAds && typeof window.EarnlyAds.watch==='function') window.EarnlyAds.watch();
-  else toast('Install the Android app to watch rewarded ads.');
-}
-window.earnlyRewardedAdCompleted=function(){
-  if(data.day!==today()){data.day=today();data.daily=newDaily()}
-  data.daily.ads++; addPoints(20); toast('Ad completed! +20 points');
-};
+function watchAd(){toast('Rewarded ads are not connected yet.')}
+window.earnlyRewardedAdCompleted=function(){if(data.day!==today()){data.day=today();data.daily=newDaily()}data.daily.ads++;addPoints(20);toast('Ad completed! +20 points')};
 function saveUsername(){let v=$('usernameInput').value.trim();if(!v){toast('Enter a username first.');return}data.username=v;save();$('saveName').style.display='none';$('usernameInput').style.display='none';toast('Username saved!')}
 if(data.username!=='Player'){$('saveName').style.display='none';$('usernameInput').style.display='none'}$('usernameInput').value=data.username;
 function dailySeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -240,6 +138,5 @@ function restartSameGame(){if(currentGame.includes('Quiz'))startQuiz(currentGame
 function shareApp(){let msg='Join me on Earnly! Play games and collect points.';if(navigator.share)navigator.share({title:'Earnly',text:msg,url:location.href}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(msg+' '+location.href).then(()=>toast('Share message copied!')).catch(()=>prompt('Copy this message:',msg+' '+location.href));else prompt('Copy this message:',msg+' '+location.href)}
 updateUI();
 </script>
-<script type="module" src="/src/admob.js"></script>
 </body>
 </html>
