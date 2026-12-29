@@ -1,5 +1,6 @@
 
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
+import './admob.js';
 import { Capacitor } from '@capacitor/core';
 
 // Make the native Firebase plugin available to Earnly
