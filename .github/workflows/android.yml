@@ -1,4 +1,3 @@
-
 name: Build Earnly Release APK
 
 on:
@@ -51,6 +50,25 @@ jobs:
 
       - name: Sync Android
         run: npx cap sync android
+
+      - name: Check Firebase plugin registration
+        run: |
+          echo "========== PLUGIN MANIFEST =========="
+          FILE="android/app/src/main/assets/capacitor.plugins.json"
+          if [ -f "$FILE" ]; then
+            cat "$FILE"
+          else
+            echo "Plugin manifest not found"
+          fi
+
+          echo "========== CAPACITOR SETTINGS =========="
+          cat android/capacitor.settings.gradle
+
+          echo "========== APP DEPENDENCIES =========="
+          cat android/app/capacitor.build.gradle
+
+          echo "========== ANDROID FILES =========="
+          find android -iname '*firebase*' -o -iname '*authentication*'
 
       - name: Configure AdMob
         run: |
