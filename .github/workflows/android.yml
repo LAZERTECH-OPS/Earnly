@@ -92,6 +92,17 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/android/app/earnly-release.jks"
           test -s "$GITHUB_WORKSPACE/android/app/earnly-release.jks"
 
+      - name: Get release SHA-1 fingerprint
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          keytool -list -v \
+            -keystore android/app/earnly-release.jks \
+            -alias "$KEY_ALIAS" \
+            -storepass "$KEYSTORE_PASSWORD" \
+            | grep -i "SHA1:"
+
       - name: Configure release signing
         run: |
           cat >> android/app/build.gradle <<'GRADLE'
