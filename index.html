@@ -158,7 +158,7 @@ async function googleSignIn(){
   $('googleButton').disabled = true;
 
   try {
-    const result = await FirebaseAuthentication.signInWithGoogle();
+    const result = await window.FirebaseAuthentication.signInWithGoogle();
 
     const idToken = result.credential?.idToken;
 
