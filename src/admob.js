@@ -1,6 +1,6 @@
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 
-const USE_TEST_ADS = true;
+const USE_TEST_ADS = false;
 const LIVE_REWARDED_ID = 'ca-app-pub-6206813798090647/4848698967';
 const TEST_REWARDED_ID = 'ca-app-pub-3940256099942544/5224354917';
 const LIVE_APP_OPEN_ID = 'ca-app-pub-6206813798090647/3563541028';
