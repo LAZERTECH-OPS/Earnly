@@ -147,19 +147,29 @@ async function handleAuth(){
   finally{$('authSubmit').disabled=false;}
 }
 async function googleSignIn(){
-  $('authError').textContent='';
-  $('googleButton').disabled=true;
-  try{
-    const provider=new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({prompt:'select_account'});
-    await auth.signInWithPopup(provider);
-  }catch(error){
-    if(error.code==='auth/popup-blocked'){
-      try{await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());}
-      catch(redirectError){$('authError').textContent=authMessage(redirectError);}
-    }else{$('authError').textContent=authMessage(error);}
-  }finally{$('googleButton').disabled=false;}
-}
+  $('authError').textContent = '';
+  $('googleButton').disabled = true;
+
+  try {
+    const result = await FirebaseAuthentication.signInWithGoogle();
+
+    const idToken = result.credential?.idToken;
+
+    if (!idToken) {
+      throw new Error('Google did not return an ID token. Please try again.');
+    }
+
+    const credential = firebase.auth.GoogleAuthProvider.credential(idToken);
+
+    await auth.signInWithCredential(credential);
+
+  } catch(error) {
+    console.error('Google sign-in error:', error);
+    $('authError').textContent = authMessage(error);
+  } finally {
+    $('googleButton').disabled = false;
+  }
+}  
 async function signOutEarnly(){
   try{await auth.signOut();toast('You have been logged out.');}
   catch(error){toast(authMessage(error));}
