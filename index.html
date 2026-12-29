@@ -66,4 +66,76 @@ nav button{background:#19283b;color:var(--muted);border:1px solid var(--line);bo
 <section id="play" class="page"><h1>Choose a game</h1><div class="game-grid">
 <div class="game" onclick="startQuiz('General Quiz')">🌍<strong>General Quiz</strong><small>Test your knowledge</small></div>
 <div class="game" onclick="startQuiz('Science Quiz')">🔬<strong>Science Quiz</strong><small>Explore science</small></div>
-<div class="game" onclick="startQuiz('Gaming Quiz')">🎮<strong>Gaming Quiz</strong><small>Gaming knowledge</small></div>
+<div class="game" onclick="startQuiz('Gaming Quiz')">🎮<strong>Gaming Quiz</strong><small>Gaming knowledge</small></div><div class="game" onclick="startMemory()">🔢<strong>Memory Test</strong><small>Remember the number</small></div>
+</div></section>
+<section id="profile" class="page"><h1>Your profile</h1>
+<div class="card"><div class="eyebrow">PLAYER PROFILE</div><h2 id="profileName">Player</h2><input id="usernameInput" placeholder="Enter username" maxlength="20"><button class="full" id="saveName" onclick="saveUsername()">Save username</button></div>
+<div class="card"><div class="eyebrow">YOUR RANK</div><div class="rank-name" id="playerRank">Noob</div><p id="rankProgress">100 points to Rookie</p><div class="progress"><div id="rankBar"></div></div><p id="rankPoints">0 rank points</p></div>
+<div class="stats"><div class="stat"><strong id="profilePoints">0</strong><span>Points</span></div><div class="stat"><strong id="profileGames">0</strong><span>Games</span></div><div class="stat"><strong id="profileWins">0</strong><span>Completed</span></div></div>
+<div class="card"><h2>Rewards</h2><p>50 points — Green theme</p><p>100 points — Blue theme</p><p>200 points — Gold theme</p></div>
+<div class="card"><h2>Share Earnly</h2><button class="full" onclick="shareApp()">Share Earnly</button></div>
+<div class="card"><h2>Account</h2><p id="accountEmail">Signed in</p><button class="full secondary" onclick="signOutEarnly()">Log out</button></div>
+</section>
+<section id="game" class="page"><button class="secondary" onclick="showPage('play')">Exit game</button><div class="card"><div class="eyebrow" id="gameCategory">CHALLENGE</div><h2 id="gameTitle">Game</h2><div id="gameArea"></div><div id="gameFeedback"></div></div></section>
+</main>
+
+<section id="authScreen" class="page">
+  <div class="hero">
+    <div class="logo">earnly.</div>
+    <h1>Welcome to Earnly</h1>
+    <p>Sign in to access your Earnly account.</p>
+  </div>
+  <div class="card">
+    <h2 id="authTitle">Create your account</h2>
+    <input id="authEmail" type="email" placeholder="Email address" autocomplete="email">
+    <input id="authPassword" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+    <p id="authError" class="feedback" aria-live="polite"></p>
+    <button class="full" id="authSubmit" onclick="handleAuth()">Create account</button>
+    <button class="full secondary" style="margin-top:10px" id="googleButton" onclick="googleSignIn()">Continue with Google</button>
+    <button class="full secondary" style="margin-top:10px" id="authToggle" onclick="toggleAuth()">Already have an account? Log in</button>
+  </div>
+</section>
+
+<nav><button class="active" data-page="home" onclick="showPage('home')">⌂ Home</button><button data-page="play" onclick="showPage('play')">▶ Play</button><button data-page="profile" onclick="showPage('profile')">◎ Profile</button></nav>
+<div class="toast" id="toast"></div>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCDElfUETY-OYC_d5F7XuLkuwSI3ptfyFk",
+  authDomain: "earnly-15d20.firebaseapp.com",
+  projectId: "earnly-15d20",
+  storageBucket: "earnly-15d20.firebasestorage.app",
+  messagingSenderId: "738131210006",
+  appId: "1:738131210006:web:11590055c8bf9d28526a37",
+  measurementId: "G-W83FX4LSH3"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let loginMode = false;
+function toggleAuth(){
+  loginMode = !loginMode;
+  $('authTitle').textContent = loginMode ? 'Welcome back' : 'Create your account';
+  $('authSubmit').textContent = loginMode ? 'Log in' : 'Create account';
+  $('authToggle').textContent = loginMode ? 'Need an account? Register' : 'Already have an account? Log in';
+  $('authError').textContent = '';
+}
+function authMessage(error){
+  const messages={
+    'auth/email-already-in-use':'That email already has an account. Log in instead.',
+    'auth/invalid-email':'Enter a valid email address.',
+    'auth/weak-password':'Choose a password with at least 6 characters.',
+    'auth/user-not-found':'No account was found for that email.',
+    'auth/wrong-password':'Incorrect password. Try again.',
+    'auth/invalid-credential':'Email or password is incorrect.',
+    'auth/popup-closed-by-user':'Google sign-in was closed before finishing.',
+    'auth/unauthorized-domain':'This domain is not authorized in Firebase Authentication.',
+    'auth/network-request-failed':'Network error. Check your internet connection.'
+  };
+  return messages[error.code] || error.message || 'Sign-in failed. Please try again.';
+}
+async function handleAuth(){
+  const email=$('authEmail').value.trim();
+  const password=$('authPassword').value;
+  $('authError').textContent='';
+  if(!email||!password){$('authError').textContent='Enter your email and password.';return;}
+  if(password.length<6){$('authError').textContent='Password must be at least 6 characters.';return;}
