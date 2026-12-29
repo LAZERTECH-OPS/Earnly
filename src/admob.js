@@ -26,7 +26,7 @@ async function showAppOpen() {
   try {
     await AdMob.loadAppOpen({ adId: appOpenId });
     await AdMob.showAppOpen({ adId: appOpenId });
-  } catch (e) {
+      alert('App Open error: ' + JSON.stringify(e));
     console.warn('App Open failed', e);
   }
 }
