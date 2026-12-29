@@ -1,4 +1,4 @@
-import { AdMob, RewardAdPluginEvents, AppOpenAdPluginEvents } from '@capacitor-community/admob';
+import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 
 const USE_TEST_ADS = true;
 const LIVE_REWARDED_ID = 'ca-app-pub-6206813798090647/4848698967';
