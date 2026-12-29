@@ -139,3 +139,101 @@ async function handleAuth(){
   $('authError').textContent='';
   if(!email||!password){$('authError').textContent='Enter your email and password.';return;}
   if(password.length<6){$('authError').textContent='Password must be at least 6 characters.';return;}
+  $('authSubmit').disabled=true;
+  try{
+    if(loginMode) await auth.signInWithEmailAndPassword(email,password);
+    else await auth.createUserWithEmailAndPassword(email,password);
+  }catch(error){$('authError').textContent=authMessage(error);}
+  finally{$('authSubmit').disabled=false;}
+}
+async function googleSignIn(){
+  $('authError').textContent='';
+  $('googleButton').disabled=true;
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:'select_account'});
+    await auth.signInWithPopup(provider);
+  }catch(error){
+    if(error.code==='auth/popup-blocked'){
+      try{await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());}
+      catch(redirectError){$('authError').textContent=authMessage(redirectError);}
+    }else{$('authError').textContent=authMessage(error);}
+  }finally{$('googleButton').disabled=false;}
+}
+async function signOutEarnly(){
+  try{await auth.signOut();toast('You have been logged out.');}
+  catch(error){toast(authMessage(error));}
+}
+const $=id=>document.getElementById(id);
+const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let data={};try{data=JSON.parse(localStorage.getItem('earnlyData'))||{}}catch(e){}
+data.points=Number(data.points)||0;data.games=Number(data.games)||0;data.wins=Number(data.wins)||0;data.username=data.username||'Player';
+function newDaily(){return{ads:0,quizzes:0,different:[],memory:false,bonusClaimed:false}}
+if(data.day!==today()){data.day=today();data.daily=newDaily()}
+data.daily=data.daily||newDaily();data.daily.different=data.daily.different||[];
+const ranks=[['Noob',0],['Rookie',100],['Beginner',250],['Learner',500],['Explorer',800],['Grinder',1200],['Skilled',1700],['Rising Star',2300],['Challenger',3000],['Advanced',4000],['Expert',5000],['Elite',6500],['Master',8000],['Pro',10000],['Pro Master',13000],['Champion',16000],['Grandmaster',20000],['Immortal',25000],['Mythic',30000],['Legendary',40000],['Supreme',50000],['Legend',75000]];
+let currentGame='',questionIndex=0,questions=[],questionTimer=null,typedQuestions=[],typedIndex=0,memoryNumber='';
+let cloudReady=false;
+let cloudSaveTimer=null;
+function save(){
+  localStorage.setItem('earnlyData',JSON.stringify(data));
+  updateUI();
+  if(cloudReady&&auth.currentUser){
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer=setTimeout(()=>saveCloudData(),500);
+  }
+}
+async function saveCloudData(){
+  const user=auth.currentUser;
+  if(!user||!cloudReady)return;
+  try{
+    await db.collection('users').doc(user.uid).set({
+      uid:user.uid,email:user.email||null,username:data.username,
+      points:data.points,games:data.games,wins:data.wins,
+      day:data.day,daily:data.daily,
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+  }catch(error){console.error('Earnly cloud save failed:',error);toast('Could not sync progress. Check your connection.');}
+}
+function toast(msg){let t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2600)}
+function showPage(id){clearTimeout(questionTimer);document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0);updateUI()}
+auth.onAuthStateChanged(async user=>{
+  const header=document.querySelector('header');
+  const nav=document.querySelector('nav');
+  cloudReady=false;
+  if(user){
+    header.style.display='flex';
+    nav.style.display='flex';
+    $('accountEmail').textContent=user.email||'Google account';
+    try{
+      const ref=db.collection('users').doc(user.uid);
+      const snap=await ref.get();
+      if(snap.exists){
+        const cloud=snap.data()||{};
+        data.points=Number(cloud.points)||0;
+        data.games=Number(cloud.games)||0;
+        data.wins=Number(cloud.wins)||0;
+        data.username=cloud.username||user.displayName||data.username||'Player';
+        if(cloud.day===today()&&cloud.daily){data.day=cloud.day;data.daily=cloud.daily;data.daily.different=data.daily.different||[];}
+        else{data.day=today();data.daily=newDaily();}
+      }else{
+        data.username=(user.displayName||data.username||'Player').slice(0,20);
+      }
+      localStorage.setItem('earnlyData',JSON.stringify(data));
+      cloudReady=true;
+      await saveCloudData();
+      updateUI();
+      showPage('home');
+    }catch(error){
+      console.error('Earnly account loading failed:',error);
+      toast('Could not load cloud progress.');
+      cloudReady=true;
+      showPage('home');
+    }
+  }else{
+    header.style.display='none';
+    nav.style.display='none';
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    $('authScreen').classList.add('active');
+  }
+});
