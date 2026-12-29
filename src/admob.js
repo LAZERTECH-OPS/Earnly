@@ -42,9 +42,6 @@ async function init() {
     await AdMob.addListener(RewardAdPluginEvents.Dismissed, () => {
       prepareRewarded();
     });
-    await AdMob.addListener(AppOpenAdPluginEvents.Closed, () => {
-      prepareRewarded();
-    });
 
     initialized = true;
     await showAppOpen();
