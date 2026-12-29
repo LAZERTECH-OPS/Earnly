@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "738131210006",
+    "project_id": "earnly-15d20",
+    "storage_bucket": "earnly-15d20.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:738131210006:android:08998c4b79cea67e526a37",
+        "android_client_info": {
+          "package_name": "com.earnly.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "738131210006-j8tbs1ce5vbr9c772rv28oh29oq50mr3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQ3Bt26aSPf_XJgXOZFgnPk9cJCpoKybw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "738131210006-j8tbs1ce5vbr9c772rv28oh29oq50mr3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
