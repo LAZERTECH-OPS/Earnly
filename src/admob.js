@@ -1,13 +1,14 @@
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 
-const USE_TEST_ADS = false;
-const LIVE_REWARDED_ID = 'ca-app-pub-6206813798090647/4848698967';
-const TEST_REWARDED_ID = 'ca-app-pub-3940256099942544/5224354917';
-const LIVE_APP_OPEN_ID = 'ca-app-pub-6206813798090647/3563541028';
-const TEST_APP_OPEN_ID = 'ca-app-pub-3940256099942544/9257395921';
 
-const rewardedId = USE_TEST_ADS ? TEST_REWARDED_ID : LIVE_REWARDED_ID;
-const appOpenId = USE_TEST_ADS ? TEST_APP_OPEN_ID : LIVE_APP_OPEN_ID;
+const LIVE_REWARDED_ID = 'ca-app-pub-6206813798090647/4848698967';
+
+const LIVE_APP_OPEN_ID = 'ca-app-pub-6206813798090647/3563541028';
+
+const rewardedId = LIVE_REWARDED_ID;
+const appOpenId = LIVE_APP_OPEN_ID;
+
+
 
 let initialized = false;
 let rewardedReady = false;
@@ -15,7 +16,7 @@ let rewardedReady = false;
 async function prepareRewarded() {
   rewardedReady = false;
   try {
-    await AdMob.prepareRewardVideoAd({ adId: rewardedId, isTesting: USE_TEST_ADS });
+    await AdMob.prepareRewardVideoAd({ adId: rewardedId, isTesting: false });
     rewardedReady = true;
   } catch (e) {
     console.warn('Rewarded failed to load', e);
@@ -35,7 +36,7 @@ async function showAppOpen() {
 async function init() {
   if (initialized) return;
   try {
-    await AdMob.initialize({ initializeForTesting: USE_TEST_ADS });
+    await AdMob.initialize({ initializeForTesting: false });
 
     await AdMob.addListener(RewardAdPluginEvents.Rewarded, () => {
       window.earnlyRewardedAdCompleted?.();
