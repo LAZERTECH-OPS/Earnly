@@ -12,7 +12,8 @@ import com.google.android.gms.ads.appopen.AppOpenAd;
 public class MainActivity extends BridgeActivity {
     private AppOpenAd appOpenAd;
     private boolean isShowingAd = false;
-    private static final String AD_UNIT_ID = "ca-app-pub-3940256099942544/9257395921";
+    private boolean hasShownAd = false;
+    private static final String AD_UNIT_ID = "ca-app-pub-6206813798090647/3563541028";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -21,7 +22,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void loadAd() {
-        if (appOpenAd != null) return;
+        if (appOpenAd != null || hasShownAd) return;
         AdRequest request = new AdRequest.Builder().build();
         AppOpenAd.load(this, AD_UNIT_ID, request,
             new AppOpenAd.AppOpenAdLoadCallback() {
@@ -38,23 +39,22 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void showAdIfAvailable() {
-        if (isShowingAd || appOpenAd == null) return;
+        if (isShowingAd || hasShownAd || appOpenAd == null) return;
         appOpenAd.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override
             public void onAdDismissedFullScreenContent() {
                 appOpenAd = null;
                 isShowingAd = false;
-                loadAd();
             }
             @Override
             public void onAdFailedToShowFullScreenContent(AdError error) {
                 appOpenAd = null;
                 isShowingAd = false;
-                loadAd();
             }
             @Override
             public void onAdShowedFullScreenContent() {
                 isShowingAd = true;
+                hasShownAd = true;
             }
         });
         appOpenAd.show(this);
