@@ -34,6 +34,7 @@ public class MainActivity extends BridgeActivity {
                 @Override
                 public void onAdFailedToLoad(LoadAdError error) {
                     appOpenAd = null;
+                    android.widget.Toast.makeText(MainActivity.this,"Fail "+error.getCode(),1).show();
                 }
             });
     }
