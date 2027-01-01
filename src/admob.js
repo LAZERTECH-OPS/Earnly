@@ -16,7 +16,7 @@ let rewardedReady = false;
 async function prepareRewarded() {
   rewardedReady = false;
   try {
-    await AdMob.prepareRewardVideoAd({ adId: rewardedId, isTesting: false });
+    await AdMob.prepareRewardVideoAd({ adId: rewardedId, isTesting: true });
     rewardedReady = true;
   } catch (e) {
     console.warn('Rewarded failed to load', e);
@@ -36,7 +36,7 @@ async function showAppOpen() {
 async function init() {
   if (initialized) return;
   try {
-    await AdMob.initialize({ initializeForTesting: false });
+    await AdMob.initialize({ initializeForTesting: true });
 
     await AdMob.addListener(RewardAdPluginEvents.Rewarded, () => {
       window.earnlyRewardedAdCompleted?.();
